@@ -4,5 +4,28 @@ import { mkdirSync, writeFileSync } from "node:fs";
 // Writes the entry exactly as judged, no trailing newline.
 const ENTRY =
   "I rang three times. You sleep-talked 'not today' and I respected the boundary.";
+
+// Runtime self-check: the entry must satisfy the bounty gate (1-100 chars,
+// one line, not only whitespace) before anything is written. Fails loudly
+// instead of writing a gate-violating entry.
+const GATE_MIN_CHARS = 1;
+const GATE_MAX_CHARS = 100;
+
+function checkEntry(text: string): void {
+  if (text.trim().length === 0) {
+    throw new Error("ENTRY GATE VIOLATION: entry is empty or only whitespace.");
+  }
+  const chars = [...text].length;
+  if (chars < GATE_MIN_CHARS || chars > GATE_MAX_CHARS) {
+    throw new Error(
+      `ENTRY GATE VIOLATION: entry is ${chars} chars, outside the ${GATE_MIN_CHARS}-${GATE_MAX_CHARS} gate.`,
+    );
+  }
+  if (text.includes("\n")) {
+    throw new Error("ENTRY GATE VIOLATION: entry must be a single line.");
+  }
+}
+
+checkEntry(ENTRY);
 mkdirSync("/output", { recursive: true });
 writeFileSync("/output/entry.txt", ENTRY, "utf8");
